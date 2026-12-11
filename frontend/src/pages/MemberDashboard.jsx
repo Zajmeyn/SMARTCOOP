@@ -6,6 +6,7 @@ import { useAuth } from "../context/AuthContext";
 import { Card, PageSkeleton, PageHeader, StatCard, Button, Input, Modal, EmptyState } from "../components/ui";
 import { Truck, Wallet, Plus, Coins, Scale } from "lucide-react";
 import ShowComputation from "../components/ShowComputation";
+import PhoneNotifications from "../components/PhoneNotifications";
 import {
   ResponsiveContainer,
   ComposedChart,
@@ -102,6 +103,8 @@ export default function MemberDashboard() {
         title={`Welcome, ${member.firstName}`}
         subtitle="Your deliveries, earnings and loans at a glance"
       />
+
+      <PhoneNotifications hideWhenOn />
 
       <div className="stagger grid grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard label="Total delivered" value={`${summary.kg.toLocaleString()} kg`} icon={Scale} accent="emerald" />
@@ -344,12 +347,15 @@ function LoanApplyModal({ open, onClose, onSubmitted }) {
     setBusy(true);
     setError("");
     try {
-      await api.post("/loan-applications", {
+      const { data } = await api.post("/loan-applications", {
         principalAmount: parseFloat(form.principalAmount),
         termMonths: parseInt(form.termMonths, 10),
         purpose: form.purpose || null,
       });
-      toast.success("Loan application submitted");
+      // The system decides on the spot; tell the member which way it went.
+      if (data.status === "APPROVED") toast.success("Loan approved. Claim it at the cooperative office.");
+      else if (data.status === "REJECTED") toast.error(`Loan not approved: ${data.decisionReason}`, { autoClose: 10000 });
+      else toast.success("Loan application submitted. Staff will review it.");
       onSubmitted();
     } catch (err) {
       setError(apiError(err));
@@ -365,7 +371,8 @@ function LoanApplyModal({ open, onClose, onSubmitted }) {
           <div className="rounded-lg bg-[#FDEBEC] px-3 py-2 text-sm text-[#9F2F2D]">{error}</div>
         )}
         <p className="text-sm text-[#787774]">
-          Cooperative staff will review your request. Interest is charged monthly on the diminishing
+          The system checks your credit score and decides right away; some requests go to staff for
+          review. Interest is charged monthly on the diminishing
           balance at the rate set when your loan is approved, and repayments are paid in cash at the
           cooperative office, where staff record them against your schedule.
         </p>

@@ -4,6 +4,7 @@ import { badRequest, conflict, notFound } from "../../utils/httpError.js";
 import { logActivity } from "../../utils/activityLog.js";
 import { hashPassword } from "../../utils/password.js";
 import { promoteIfEligible } from "../members/members.service.js";
+import { create as createNotification } from "../notifications/notifications.service.js";
 
 // A one-time password for a newly approved member: 12 characters drawn with a
 // CSPRNG from an alphabet with the look-alikes (0/O, 1/l/I) removed, so it can
@@ -55,6 +56,15 @@ const samePerson = ({ firstName, lastName }) => ({
 
 // Public: a prospective member submits an application.
 export async function create(data) {
+  // Automatic eligibility check (panel comment): the Cooperative Code admits
+  // persons of legal age, so an under-18 applicant is rejected here, with the reason.
+  const turns18 = new Date(data.birthdate);
+  if (Number.isNaN(turns18.getTime())) throw badRequest("Enter a valid birthdate");
+  turns18.setFullYear(turns18.getFullYear() + 18);
+  if (turns18 > new Date()) {
+    throw badRequest("Not accepted: applicants must be at least 18 years old to become a member.");
+  }
+
   // Someone already on the roster — or already in the review queue — must not
   // enter it a second time.
   const member = await prisma.member.findFirst({
@@ -224,6 +234,15 @@ export async function approve(id, { memberNo, allowDuplicate }, actorId) {
 
   // If their CBU already meets the threshold, promote immediately.
   await promoteIfEligible(member.id).catch(() => {});
+  // Waiting in their list at first login; later notifications also reach their phone.
+  await createNotification(
+    {
+      title: "Welcome to SMARTCOOP",
+      message: `Your membership is approved. Your member no. is ${finalMemberNo}. Your ₱300 membership fee receipt is in My Receipts.`,
+      recipientMemberId: member.id,
+    },
+    actorId
+  ).catch(() => {});
   const saved = await prisma.member.findUnique({ where: { id: member.id } });
   return { ...saved, credentials: { username, password }, membershipReceipt };
 }

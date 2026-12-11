@@ -13,6 +13,8 @@ import {
   LogOut,
   UserCircle,
   Truck,
+  Layers,
+  Tag,
   Wallet,
   ShieldCheck,
   ReceiptText,
@@ -21,6 +23,7 @@ import {
   FileCheck,
   Menu,
   X,
+  Settings,
 } from "lucide-react";
 
 // Navigation items per role, grouped into sections so a long flat list
@@ -37,6 +40,8 @@ const NAV = {
     ] },
     { section: "Production", items: [
       { to: "/batches", label: "Loading & Deliveries", icon: Truck },
+      { to: "/segments", label: "Farmer Segments", icon: Layers },
+      { to: "/prices", label: "Rubber Prices", icon: Tag },
     ] },
     { section: "Finance", items: [
       { to: "/loans", label: "Loans", icon: Wallet },
@@ -60,6 +65,8 @@ const NAV = {
     ] },
     { section: "Production", items: [
       { to: "/batches", label: "Loading & Deliveries", icon: Truck },
+      { to: "/segments", label: "Farmer Segments", icon: Layers },
+      { to: "/prices", label: "Rubber Prices", icon: Tag },
     ] },
     { section: "Finance", items: [
       { to: "/loans", label: "Loans", icon: Wallet },
@@ -87,6 +94,7 @@ const NAV = {
       { to: "/my-receipts", label: "My Receipts", icon: ReceiptText },
       { to: "/my-loans", label: "My Loans", icon: Wallet },
       { to: "/notifications", label: "Notifications", icon: Bell },
+      { to: "/my-settings", label: "Settings", icon: Settings },
     ] },
   ],
 };

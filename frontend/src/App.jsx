@@ -14,6 +14,8 @@ import UsersList from "./pages/users/UsersList";
 import Barangays from "./pages/Barangays";
 import BatchesList from "./pages/production/BatchesList";
 import BatchDetail from "./pages/production/BatchDetail";
+import FarmerSegments from "./pages/production/FarmerSegments";
+import PriceHistory from "./pages/production/PriceHistory";
 import LoansList from "./pages/finance/LoansList";
 import MemberLoans from "./pages/finance/MemberLoans";
 import CreditScoring from "./pages/finance/CreditScoring";
@@ -21,6 +23,7 @@ import MemberSelfView from "./pages/MemberSelfView";
 import MyDeliveries from "./pages/MyDeliveries";
 import MyReceipts from "./pages/MyReceipts";
 import MyLoans from "./pages/MyLoans";
+import MySettings from "./pages/MySettings";
 import MemberDashboard from "./pages/MemberDashboard";
 import Notifications from "./pages/Notifications";
 import Profile from "./pages/Profile";
@@ -65,6 +68,8 @@ function App() {
         {/* Production (staff) */}
         <Route path="/batches" element={<ProtectedRoute roles={STAFF}><BatchesList /></ProtectedRoute>} />
         <Route path="/batches/:id" element={<ProtectedRoute roles={STAFF}><BatchDetail /></ProtectedRoute>} />
+        <Route path="/segments" element={<ProtectedRoute roles={STAFF}><FarmerSegments /></ProtectedRoute>} />
+        <Route path="/prices" element={<ProtectedRoute roles={STAFF}><PriceHistory /></ProtectedRoute>} />
 
         {/* Finance (staff) */}
         <Route path="/loans" element={<ProtectedRoute roles={STAFF}><LoansList /></ProtectedRoute>} />
@@ -82,6 +87,7 @@ function App() {
         <Route path="/my-deliveries" element={<ProtectedRoute roles={["MEMBER"]}><MyDeliveries /></ProtectedRoute>} />
         <Route path="/my-receipts" element={<ProtectedRoute roles={["MEMBER"]}><MyReceipts /></ProtectedRoute>} />
         <Route path="/my-loans" element={<ProtectedRoute roles={["MEMBER"]}><MyLoans /></ProtectedRoute>} />
+        <Route path="/my-settings" element={<ProtectedRoute roles={["MEMBER"]}><MySettings /></ProtectedRoute>} />
 
         {/* Shared */}
         <Route path="/notifications" element={<Notifications />} />

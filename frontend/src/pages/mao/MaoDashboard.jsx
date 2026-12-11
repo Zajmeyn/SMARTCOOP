@@ -18,16 +18,18 @@ import {
 import {
   BarChart,
   Bar,
-  LineChart,
-  Line,
   XAxis,
   YAxis,
   Tooltip,
   ResponsiveContainer,
   CartesianGrid,
 } from "recharts";
-import { Scale, Users, Wallet, Boxes, Plus, AlertTriangle, Megaphone, ChartLine, ChartColumn } from "lucide-react";
+import { Scale, Users, Wallet, Boxes, Plus, AlertTriangle, Megaphone, ChartColumn } from "lucide-react";
 import { formatDate } from "../../lib/format";
+import ProductionForecast from "../../components/ProductionForecast";
+import PriceForecast from "../../components/PriceForecast";
+import ProductionTrend from "../../components/ProductionTrend";
+import { BudgetSplit, SegmentSummary } from "../../components/FarmerSegments";
 
 const SEVERITY_COLOR = { LOW: "slate", MODERATE: "amber", HIGH: "red", CRITICAL: "red" };
 
@@ -79,29 +81,8 @@ export default function MaoDashboard() {
       {/* Charts. With no deliveries yet, each says so in place instead of drawing
           empty axes under a separate banner. */}
       <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <Card>
-          <p className="font-mono-meta text-[11px] uppercase tracking-[0.14em] text-[#5F5E5A]">Trend</p>
-          <h3 className="mt-1 mb-4 font-semibold text-[#2F3437]">Monthly production (kg)</h3>
-          {stats.totalDeliveries === 0 ? (
-            <EmptyState
-              icon={ChartLine}
-              title="No deliveries recorded yet"
-              hint="Monthly volume appears once the cooperative records its first delivery."
-              className="h-[240px]"
-            />
-          ) : (
-          <ResponsiveContainer width="100%" height={240}>
-            <LineChart data={stats.monthlyTrend}>
-              <CartesianGrid strokeDasharray="3 3" stroke="#EAEAEA" />
-              <XAxis dataKey="month" fontSize={12} stroke="#A3A29E" />
-              <YAxis fontSize={12} stroke="#A3A29E" />
-              <Tooltip contentStyle={{ borderRadius: 8, borderColor: "#EAEAEA", fontSize: 13 }} />
-              <Line type="monotone" dataKey="totalKg" stroke="#346538" strokeWidth={2.5} dot={{ r: 3, fill: "#346538" }} />
-            </LineChart>
-          </ResponsiveContainer>
-          )}
-        </Card>
-        <Card>
+        <ProductionTrend className="sm:col-span-2" />
+        <Card className="sm:col-span-2">
           <p className="font-mono-meta text-[11px] uppercase tracking-[0.14em] text-[#5F5E5A]">By barangay</p>
           <h3 className="mt-1 mb-4 font-semibold text-[#2F3437]">Production by barangay (kg)</h3>
           {stats.totalDeliveries === 0 ? (
@@ -124,6 +105,10 @@ export default function MaoDashboard() {
           )}
         </Card>
       </div>
+
+      <ProductionForecast />
+      <PriceForecast />
+      <SegmentSummary />
 
       {/* Support programs + Affected areas + Announcement. items-start: each card
           is as tall as its content, so a short program list doesn't stretch into
@@ -362,6 +347,13 @@ function ProgramDetailModal({ programId, members, onClose, onChange }) {
               ))}
             </Select>
           </div>
+
+          {Number(program.budget) > 0 && (
+            <div>
+              <h4 className="mb-1 font-semibold text-[#2F3437]">Suggested split by farmer segment</h4>
+              <BudgetSplit budget={Number(program.budget)} barangayId={program.targetBarangayId ?? undefined} />
+            </div>
+          )}
 
           <div>
             <h4 className="mb-2 font-semibold text-[#2F3437]">

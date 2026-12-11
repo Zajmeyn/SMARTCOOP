@@ -112,8 +112,25 @@ model User {
   activityLogs      ActivityLog[]
   loanPayments      LoanPayment[]
   taggedAreas       AffectedAreaTag[]
+  pushSubscriptions PushSubscription[]
 
   @@map("users")
+}
+
+// A browser/phone that agreed to receive push notifications for this user.
+// One user can have several (phone + laptop). Rows whose push service answers
+// 404/410 are deleted when a send finds them gone.
+model PushSubscription {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique @db.VarChar(700)
+  p256dh    String   @db.VarChar(255)
+  auth      String   @db.VarChar(255)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([userId])
+  @@map("push_subscriptions")
 }
 
 model Member {
@@ -474,4 +491,18 @@ model AppSetting {
   updatedAt DateTime @updatedAt @map("updated_at")
 
   @@map("app_settings")
+}
+
+// Past monthly buying prices typed in by staff from the coop's records, for months
+// before deliveries were recorded in the system. Months with deliveries use their
+// own average price instead (panel comment, Sir Bustillo #3: price forecasting).
+model RubberPrice {
+  id         Int      @id @default(autoincrement())
+  month      String   @unique @db.VarChar(7) // "YYYY-MM"
+  pricePerKg Decimal  @map("price_per_kg") @db.Decimal(10, 2)
+  note       String?  @db.VarChar(255)
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  @@map("rubber_prices")
 }

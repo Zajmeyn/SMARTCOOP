@@ -2,6 +2,7 @@ import { z } from "zod";
 import * as batches from "./batches.service.js";
 import * as deliveries from "./deliveries.service.js";
 import * as receipts from "./receipts.service.js";
+import * as forecasts from "./forecast.service.js";
 import { forbidden } from "../../utils/httpError.js";
 import { assertMemberAccess, memberScopeFor } from "../../utils/access.js";
 
@@ -103,6 +104,22 @@ export async function createDelivery(req, res, next) {
   }
 }
 
+export async function productionForecast(_req, res, next) {
+  try {
+    res.json(await forecasts.productionForecast());
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function explainProductionForecast(_req, res, next) {
+  try {
+    res.json(await forecasts.explainProductionForecast());
+  } catch (err) {
+    next(err);
+  }
+}
+
 export async function deductionDefaults(_req, res, next) {
   try {
     res.json(await deliveries.getDeductionDefaults());
@@ -138,6 +155,22 @@ export async function getReceipt(req, res, next) {
     const receipt = await receipts.getById(Number(req.params.id));
     assertMemberAccess(req.user, receipt.memberId, "receipts");
     res.json(receipt);
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function productionTrend(_req, res, next) {
+  try {
+    res.json(await forecasts.productionTrend());
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function explainProductionTrend(_req, res, next) {
+  try {
+    res.json(await forecasts.explainProductionTrend());
   } catch (err) {
     next(err);
   }
